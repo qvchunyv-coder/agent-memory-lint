@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Clean example must pass
+        run: python3 agent_memory_lint.py examples/clean-memory
+      - name: Messy example must be blocked
+        run: |
+          if python3 agent_memory_lint.py examples/messy-memory; then
+            echo "messy example was not flagged" && exit 1
+          fi
